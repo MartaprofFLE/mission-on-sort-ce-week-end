@@ -1,0 +1,1850 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mission : « On sort ce week-end ? » 💬</title>
+  <!-- Llibreria Gun.js per a sincronització en temps real sense registre -->
+  <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    :root {
+      --wa-dark: #075e54;
+      --wa-teal: #128c7e;
+      --wa-green: #25d366;
+      --wa-green-hover: #1ebe5d;
+      --wa-light-green: #dcf8c6;
+      --wa-bg: #efeae2;
+      --slate-900: #0f172a;
+      --slate-800: #1e293b;
+      --slate-700: #334155;
+      --slate-600: #475569;
+      --slate-500: #64748b;
+      --slate-200: #e2e8f0;
+      --slate-100: #f1f5f9;
+      --slate-50: #f8fafc;
+      --focus-ring: rgba(18, 140, 126, 0.35);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--slate-100);
+      color: var(--slate-900);
+      line-height: 1.6;
+      padding: clamp(10px, 2.5vw, 24px);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Focus accessible global */
+    :focus-visible {
+      outline: 3px solid var(--wa-teal);
+      outline-offset: 2px;
+    }
+
+    .app-container {
+      max-width: 1020px;
+      margin: 0 auto;
+      background: #ffffff;
+      border-radius: var(--radius-lg);
+      box-shadow: 0 12px 36px rgba(15, 23, 42, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--slate-200);
+    }
+
+    /* Capçalera */
+    header {
+      background: linear-gradient(135deg, var(--wa-dark) 0%, var(--wa-teal) 100%);
+      color: #ffffff;
+      padding: clamp(18px, 3vw, 28px) clamp(18px, 3.5vw, 32px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .header-title h1 {
+      font-size: clamp(1.25rem, 2.5vw, 1.55rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .header-title p {
+      font-size: 0.9rem;
+      opacity: 0.95;
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .save-badge {
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .save-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background-color: var(--wa-green);
+      box-shadow: 0 0 0 3px rgba(37, 211, 102, 0.3);
+      display: inline-block;
+    }
+
+    /* Banner d'avís Classroom */
+    .classroom-alert {
+      background-color: #fffbeb;
+      border-bottom: 1px solid #fde68a;
+      color: #78350f;
+      padding: 12px clamp(18px, 3.5vw, 32px);
+      font-size: 0.875rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .classroom-alert span.alert-icon {
+      font-size: 1.1rem;
+      line-height: 1.3;
+    }
+
+    /* Pestanyes de navegació accessibles */
+    .nav-tabs {
+      display: flex;
+      background: var(--slate-50);
+      border-bottom: 1px solid var(--slate-200);
+      padding: 0 clamp(8px, 2vw, 20px);
+      overflow-x: auto;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
+      gap: 4px;
+    }
+
+    .nav-tabs::-webkit-scrollbar {
+      height: 4px;
+    }
+    .nav-tabs::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 4px;
+    }
+
+    .tab-btn {
+      padding: 14px 16px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--slate-600);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+      transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+      min-height: 48px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      color: var(--wa-dark);
+      background: rgba(7, 94, 84, 0.04);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--wa-dark);
+      border-bottom-color: var(--wa-green);
+      background: #ffffff;
+      font-weight: 700;
+    }
+
+    /* Contingut principal */
+    .content {
+      padding: clamp(18px, 3vw, 30px) clamp(18px, 3.5vw, 32px);
+    }
+
+    .section {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: clamp(1.1rem, 2vw, 1.25rem);
+      font-weight: 800;
+      color: var(--wa-dark);
+      margin-bottom: 18px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--slate-200);
+    }
+
+    /* Targetes bilingües d'instruccions */
+    .bilingual-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+
+    .lang-card {
+      border-radius: var(--radius-md);
+      padding: 20px;
+      border: 1px solid var(--slate-200);
+    }
+
+    .lang-card.ca {
+      background: var(--slate-50);
+      border-color: #cbd5e1;
+    }
+
+    .lang-card.fr {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+    }
+
+    .lang-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 12px;
+      color: var(--wa-dark);
+    }
+
+    .step-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .step-list li {
+      background: #ffffff;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+    }
+
+    .delivery-box {
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      font-size: 0.9rem;
+      color: #1e3a8a;
+    }
+
+    .delivery-box strong {
+      display: block;
+      font-size: 0.95rem;
+      margin-bottom: 6px;
+    }
+
+    /* Bloc 1: Xat simulat i Boîte à outils */
+    .wa-phone {
+      background-color: var(--wa-bg);
+      background-image: radial-gradient(#d5cfc7 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-radius: var(--radius-md);
+      border: 1px solid #cbd5e1;
+      overflow: hidden;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .wa-bar {
+      background: var(--wa-dark);
+      color: #ffffff;
+      padding: 12px 18px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.92rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .wa-status-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #a7f3d0;
+    }
+
+    .wa-messages {
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .context-pill {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      color: var(--slate-700);
+      align-self: center;
+      text-align: center;
+      max-width: 94%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+    }
+
+    .msg {
+      background: #ffffff;
+      padding: 11px 15px;
+      border-radius: 12px;
+      max-width: 82%;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+      font-size: 0.92rem;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+      align-self: flex-start;
+      position: relative;
+    }
+
+    @media (max-width: 600px) {
+      .msg {
+        max-width: 90%;
+      }
+    }
+
+    .msg.coumba { border-left: 4px solid #e11d48; }
+    .msg.joel { border-left: 4px solid #2563eb; }
+    .msg.albert { border-left: 4px solid #d97706; }
+
+    /* Vista simulada Bloc 1 */
+    .wa-messages .msg.joel {
+      align-self: flex-end;
+      background: var(--wa-light-green);
+      border-left: none;
+      border-right: 4px solid #2563eb;
+    }
+
+    /* Vista dinàmica Bloc 4 (missatges propis a la dreta en verd) */
+    .live-messages .msg.mine {
+      align-self: flex-end;
+      background: var(--wa-light-green);
+      border-left: none;
+      border-right: 4px solid var(--wa-teal);
+    }
+
+    .msg-author {
+      font-size: 0.76rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .coumba .msg-author { color: #be123c; }
+    .joel .msg-author { color: #1d4ed8; }
+    .albert .msg-author { color: #b45309; }
+
+    .toolbox {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .toolbox h3 {
+      color: #92400e;
+      font-size: 1rem;
+      font-weight: 800;
+      margin-bottom: 14px;
+    }
+
+    .toolbox-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      font-size: 0.875rem;
+    }
+
+    .tool-item {
+      background: #ffffff;
+      padding: 11px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #fef3c7;
+    }
+
+    /* Activitats individuals (Blocs 2 i 3) */
+    .task-notice {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 0.875rem;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .student-selector {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--slate-50);
+      padding: 14px 18px;
+      border-radius: 10px;
+      border: 1px solid var(--slate-200);
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .student-selector label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--wa-dark);
+    }
+
+    .student-selector select {
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid #cbd5e1;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--wa-dark);
+      background: #ffffff;
+      min-height: 40px;
+    }
+
+    .q-card {
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      margin-bottom: 16px;
+      background: #ffffff;
+    }
+
+    .q-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--wa-dark);
+      margin-bottom: 14px;
+    }
+
+    .q-row {
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--slate-200);
+      font-size: 0.92rem;
+    }
+
+    .q-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .radio-group {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.9rem;
+    }
+
+    .radio-group label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      font-weight: 500;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+
+    .radio-group label:hover {
+      background: var(--slate-100);
+    }
+
+    input[type="radio"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--wa-teal);
+    }
+
+    input[type="text"], select.q-select {
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.9rem;
+      width: 100%;
+      max-width: 540px;
+      margin-top: 6px;
+      background: #ffffff;
+      color: var(--slate-900);
+    }
+
+    select.q-select {
+      width: auto;
+      min-width: 200px;
+      max-width: 100%;
+      margin: 4px 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"]:focus, select.q-select:focus {
+      outline: none;
+      border-color: var(--wa-teal);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+
+    .inline-input {
+      width: 155px !important;
+      max-width: 100% !important;
+      display: inline-block;
+      margin: 3px 4px !important;
+      padding: 6px 10px !important;
+    }
+
+    .scrambled-words {
+      display: inline-block;
+      background: var(--slate-100);
+      border: 1px solid #cbd5e1;
+      padding: 5px 10px;
+      border-radius: 7px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.85rem;
+      color: var(--slate-900);
+      margin-bottom: 4px;
+    }
+
+    .feedback-tag {
+      display: inline-block;
+      margin-left: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .feedback-tag.ok { background: #dcfce7; color: #166534; }
+    .feedback-tag.err { background: #fee2e2; color: #991b1b; }
+
+    /* Botons d'acció */
+    .export-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--slate-200);
+    }
+
+    .btn-primary, .btn-check, .btn-secondary {
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-primary {
+      background: var(--wa-dark);
+      color: #ffffff;
+    }
+    .btn-primary:hover { background: var(--wa-teal); }
+
+    .btn-check {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .btn-check:hover { background: #0369a1; }
+
+    .btn-secondary {
+      background: var(--slate-100);
+      color: var(--slate-800);
+      border: 1px solid #cbd5e1;
+      font-weight: 600;
+    }
+    .btn-secondary:hover { background: var(--slate-200); }
+
+    /* Bloc 4: Xat Compartit Final */
+    .roles-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .role-card {
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      border: 1px solid var(--slate-200);
+    }
+
+    .role-card.coumba { background: #fff1f2; border-color: #fecdd3; }
+    .role-card.joel { background: #eff6ff; border-color: #bfdbfe; }
+    .role-card.albert { background: #fffbeb; border-color: #fde68a; }
+    .role-card strong {
+      display: block;
+      font-size: 0.92rem;
+      margin-bottom: 4px;
+    }
+
+    .counter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .counter-pill {
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: var(--slate-100);
+      color: var(--slate-700);
+      border: 1px solid var(--slate-200);
+      transition: all 0.2s;
+    }
+
+    .counter-pill.done {
+      background: #dcfce7;
+      color: #166534;
+      border-color: #86efac;
+    }
+
+    .live-chat-box {
+      background-color: var(--wa-bg);
+      background-image: radial-gradient(#d5cfc7 1px, transparent 1px);
+      background-size: 16px 16px;
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+
+    .live-messages {
+      min-height: 270px;
+      max-height: 420px;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .empty-chat {
+      text-align: center;
+      color: var(--slate-600);
+      font-size: 0.88rem;
+      margin: auto;
+      background: rgba(255, 255, 255, 0.94);
+      padding: 16px 24px;
+      border-radius: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .slang-chips {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 16px;
+      background: var(--slate-50);
+      border-top: 1px solid var(--slate-200);
+      align-items: center;
+    }
+
+    .chips-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--slate-600);
+      margin-right: 4px;
+    }
+
+    .chip {
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--wa-dark);
+      transition: background-color 0.15s;
+    }
+
+    .chip:hover {
+      background: var(--wa-light-green);
+      border-color: var(--wa-teal);
+    }
+
+    .chat-composer {
+      background: #f0f2f5;
+      padding: 12px 16px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      border-top: 1px solid #d1d7db;
+    }
+
+    .chat-composer input {
+      flex: 1;
+      min-width: 200px;
+      margin: 0;
+      padding: 11px 16px;
+      border-radius: 999px;
+      max-width: none;
+    }
+
+    .btn-send {
+      background: var(--wa-green);
+      color: #064e3b;
+      border: none;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      font-size: 0.88rem;
+      min-height: 42px;
+      transition: background-color 0.2s, color 0.2s;
+    }
+
+    .btn-send:hover {
+      background: var(--wa-teal);
+      color: #ffffff;
+    }
+
+    .msg-delete {
+      float: right;
+      background: none;
+      border: none;
+      color: var(--slate-400);
+      cursor: pointer;
+      font-size: 0.8rem;
+      margin-left: 10px;
+      padding: 2px 4px;
+      border-radius: 4px;
+    }
+
+    .msg-delete:hover {
+      color: #dc2626;
+      background: rgba(220, 38, 38, 0.1);
+    }
+
+    /* Quadre de text final unificat */
+    .final-script-box {
+      margin-top: 22px;
+      background: var(--slate-50);
+      border: 1px solid #cbd5e1;
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+
+    .final-script-box h3 {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--wa-dark);
+      margin-bottom: 10px;
+    }
+
+    .final-script-preview {
+      width: 100%;
+      min-height: 130px;
+      background: #ffffff;
+      border: 1px solid var(--slate-200);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.88rem;
+      color: var(--slate-900);
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    /* Modal de confirmació personalitzat (sense confirm() nadiu) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #ffffff;
+      border-radius: 14px;
+      padding: 22px 24px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .modal-card h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--slate-900);
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: var(--slate-600);
+      margin-bottom: 18px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #ffffff;
+      border: none;
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    /* Notificació Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: var(--slate-900);
+      color: #ffffff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.25s, transform 0.25s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<div class="app-container">
+  <header>
+    <div class="header-title">
+      <h1>Mission : « On sort ce week-end ? » 💬</h1>
+      <p>Groupe WhatsApp « La Team 🔥 » • Français A1 – A2</p>
+    </div>
+    <div class="save-badge" id="saveStatus" role="status" aria-live="polite">
+      <span class="save-dot" aria-hidden="true"></span>
+      <span>Autodesat activat ✓</span>
+    </div>
+  </header>
+
+  <div class="classroom-alert" role="note">
+    <span class="alert-icon" aria-hidden="true">📢</span>
+    <span><strong>IMPORTANT :</strong> Cada alumne completa primer les seves 5 activitats individuals (Bloc 2 o Bloc 3) i després participa al xat col·lectiu final (Bloc 4). Recordeu penjar els vostres resultats al Google Classroom!</span>
+  </div>
+
+  <nav class="nav-tabs" role="tablist" aria-label="Seccions de l'activitat">
+    <button class="tab-btn active" role="tab" id="btn-tab-instruccions" aria-selected="true" aria-controls="tab-instruccions" onclick="switchTab(event, 'tab-instruccions')">📌 Instruccions</button>
+    <button class="tab-btn" role="tab" id="btn-tab-bloc1" aria-selected="false" aria-controls="tab-bloc1" onclick="switchTab(event, 'tab-bloc1')">🌐 Bloc 1: Le Chat & Outils</button>
+    <button class="tab-btn" role="tab" id="btn-tab-bloc2" aria-selected="false" aria-controls="tab-bloc2" onclick="switchTab(event, 'tab-bloc2')">📄 Bloc 2: Coumba & Joel (5 act.)</button>
+    <button class="tab-btn" role="tab" id="btn-tab-bloc3" aria-selected="false" aria-controls="tab-bloc3" onclick="switchTab(event, 'tab-bloc3')">📄 Bloc 3: Albert (5 act.)</button>
+    <button class="tab-btn" role="tab" id="btn-tab-bloc4" aria-selected="false" aria-controls="tab-bloc4" onclick="switchTab(event, 'tab-bloc4')">🤝 Bloc 4: Mission Finale</button>
+  </nav>
+
+  <main class="content">
+
+    <!-- PESTANYA 1: INSTRUCCIONS -->
+    <section id="tab-instruccions" class="section active" role="tabpanel" aria-labelledby="btn-tab-instruccions">
+      <h2>📌 Mode d'emploi / Instruccions de treball</h2>
+
+      <div class="bilingual-grid">
+        <div class="lang-card ca">
+          <h3>🇨🇦 Passos a seguir (Català)</h3>
+          <ul class="step-list">
+            <li><strong>1️⃣ Bloc 1 (Material de consulta):</strong> Llegeix la conversa de WhatsApp del grup <em>« La Team 🔥 »</em> i consulta la <em>Boîte à outils 🗣️</em>.</li>
+            <li><strong>2️⃣ Bloc 2 o Bloc 3 (5 Activitats individuals):</strong>
+              <br>• <strong>Coumba i Joel:</strong> Entreu al <em>Bloc 2</em>, seleccioneu el vostre nom i completeu les 5 activitats.
+              <br>• <strong>Albert:</strong> Entra al <em>Bloc 3</em> i completa les 5 activitats guiades.
+            </li>
+            <li><strong>3️⃣ Bloc 4 (Producció conjunta en directe):</strong> Trieu tots tres el mateix número d'<strong>Equip (Sala)</strong> i escriviu en directe la vostra conversa de diumenge (mínim 2 missatges per persona).</li>
+            <li><strong>4️⃣ Entrega al Classroom:</strong> Descarrega o copia tant la teva fitxa individual com el <strong>text final conjunt</strong> del xat i penja-ho al Google Classroom!</li>
+          </ul>
+        </div>
+
+        <div class="lang-card fr">
+          <h3>🇫🇷 Étapes à suivre (Français)</h3>
+          <ul class="step-list">
+            <li><strong>1️⃣ Bloc 1 (Consultation) :</strong> Lis la discussion WhatsApp du groupe <em>« La Team 🔥 »</em> et consulte la <em>Boîte à outils 🗣️</em>.</li>
+            <li><strong>2️⃣ Bloc 2 ou Bloc 3 (5 Activités individuelles) :</strong>
+              <br>• <strong>Coumba et Joel :</strong> Allez dans le <em>Bloc 2</em>, choisissez votre prénom et faites les 5 activités.
+              <br>• <strong>Albert :</strong> Va dans le <em>Bloc 3</em> et fais les 5 activités guidées.
+            </li>
+            <li><strong>3️⃣ Bloc 4 (Production finale en direct) :</strong> Choisissez tous les trois le même numéro d'<strong>Équipe (Salle)</strong> et écrivez votre conversation de dimanche en direct (minimum 2 messages par personne).</li>
+            <li><strong>4️⃣ Rends sur Classroom :</strong> Télécharge ou copie ta fiche individuelle et le <strong>texte final commun</strong> du chat, puis dépose-les sur Google Classroom !</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="delivery-box">
+        <strong>📤 Autodesat, autocorrecció i entrega al Google Classroom</strong>
+        Les teves respostes individuals <strong>es desen automàticament</strong> al navegador, mentre que el xat del Bloc 4 es sincronitza en temps real entre els ordinadors del teu equip per generar automàticament el diàleg final.
+      </div>
+    </section>
+
+    <!-- PESTANYA 2: BLOC 1 -->
+    <section id="tab-bloc1" class="section" role="tabpanel" aria-labelledby="btn-tab-bloc1">
+      <h2>🌐 BLOC 1: Mission : On sort ce week-end ? 💬</h2>
+
+      <div class="wa-phone">
+        <div class="wa-bar">
+          <span>🔥 Groupe WhatsApp « La Team 🔥 » (Coumba, Joel, Albert)</span>
+          <span class="wa-status-text">En ligne</span>
+        </div>
+        <div class="wa-messages">
+          <div class="context-pill">
+            <strong>Contexte :</strong> C'est vendredi après-midi. Coumba, Joel et Albert discutent sur leur groupe WhatsApp « La Team 🔥 » pour organiser leur week-end.
+          </div>
+
+          <div class="msg coumba">
+            <span class="msg-author">Coumba (16:15)</span>
+            Coucou les gars ! Vous faites quoi ce week-end ? Moi, j’ai rien de prévu et je m'ennuie déjà... 😩
+          </div>
+
+          <div class="msg joel">
+            <span class="msg-author">Joel (16:17)</span>
+            Salut ! Franchement, j’ai trop la flemme de sortir ce soir, je suis crevé après le contrôle de maths. Par contre, demain aprem, ça me dit bien de faire un truc !
+          </div>
+
+          <div class="msg albert">
+            <span class="msg-author">Albert (16:18)</span>
+            Moi aussi ! Je suis libre demain. On va au centre-ville ? 🏙️
+          </div>
+
+          <div class="msg coumba">
+            <span class="msg-author">Coumba (16:20)</span>
+            Grave ! On peut se balader et manger un burger. Et après, on va au ciné ? Le nouveau film d'action est ouf ! 🎬
+          </div>
+
+          <div class="msg joel">
+            <span class="msg-author">Joel (16:22)</span>
+            Carrément ! Je kiffe cet acteur. On se retrouve à quelle heure ? 14h devant la gare ?
+          </div>
+
+          <div class="msg albert">
+            <span class="msg-author">Albert (16:23)</span>
+            Super ! À demain 14h devant la gare. 👍
+          </div>
+        </div>
+      </div>
+
+      <div class="toolbox">
+        <h3>🗣️ Boîte à outils : Le langage des ados</h3>
+        <div class="toolbox-grid">
+          <div class="tool-item"><strong>Les gars :</strong> Els nois / col·legues (s'utilitza tant per a nois com per a grups mixtos).</div>
+          <div class="tool-item"><strong>Avoir la flemme (de + infinitiu) :</strong> Tenir mandra. <em>(Ex: J'ai la flemme de faire mes devoirs).</em></div>
+          <div class="tool-item"><strong>Être crevé(e) :</strong> Estar rebentat/da, molt cansat/da.</div>
+          <div class="tool-item"><strong>Demain aprem (après-midi) :</strong> Demà a la tarda.</div>
+          <div class="tool-item"><strong>Ça me dit bien :</strong> Em ve de gust / Em sembla bé.</div>
+          <div class="tool-item"><strong>Un truc :</strong> Una cosa / un pla.</div>
+          <div class="tool-item"><strong>Grave ! / Carrément ! :</strong> Totalment! / I tant! (Per mostrar acord amb entusiasme).</div>
+          <div class="tool-item"><strong>Se balader :</strong> Passejar, donar una volta.</div>
+          <div class="tool-item"><strong>C'est ouf (verlan de fou) :</strong> És brutal / increïble.</div>
+          <div class="tool-item"><strong>Kiffer :</strong> Encantar, agradar molt. <em>(Ex: Je kiffe la musique).</em></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTANYA 3: BLOC 2 (COUMBA I JOEL - 5 ACTIVITATS) -->
+    <section id="tab-bloc2" class="section" role="tabpanel" aria-labelledby="btn-tab-bloc2">
+      <h2>📄 BLOC 2: Activités individuelles — Versió Estàndard (Coumba i Joel)</h2>
+
+      <div class="task-notice">
+        👤 <strong>Treball individual (5 activitats) :</strong> Selecciona el teu nom, resol els exercicis i descarrega o copia els resultats per al Google Classroom.
+      </div>
+
+      <div class="student-selector">
+        <label for="cjStudent">Qui es-tu ? (Selecciona el teu nom) :</label>
+        <select id="cjStudent" onchange="loadCJData()">
+          <option value="Coumba">Coumba</option>
+          <option value="Joel">Joel</option>
+        </select>
+      </div>
+
+      <!-- ACTIVITAT 1 -->
+      <div class="q-card">
+        <div class="q-title">1. Vrai ou Faux ? Coche la bonne réponse et justifie avec une phrase du texte.</div>
+
+        <div class="q-row">
+          <div>• Coumba a déjà beaucoup de plans pour le week-end.</div>
+          <div class="radio-group">
+            <label><input type="radio" name="vf1" value="Vrai" onchange="saveCJData()"> Vrai</label>
+            <label><input type="radio" name="vf1" value="Faux" onchange="saveCJData()"> Faux</label>
+            <input type="text" id="just1" aria-label="Justification 1" placeholder="Justification..." oninput="saveCJData()">
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• Joel est très fatigué à cause d'un examen.</div>
+          <div class="radio-group">
+            <label><input type="radio" name="vf2" value="Vrai" onchange="saveCJData()"> Vrai</label>
+            <label><input type="radio" name="vf2" value="Faux" onchange="saveCJData()"> Faux</label>
+            <input type="text" id="just2" aria-label="Justification 2" placeholder="Justification..." oninput="saveCJData()">
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• Les trois amis vont sortir vendredi soir.</div>
+          <div class="radio-group">
+            <label><input type="radio" name="vf3" value="Vrai" onchange="saveCJData()"> Vrai</label>
+            <label><input type="radio" name="vf3" value="Faux" onchange="saveCJData()"> Faux</label>
+            <input type="text" id="just3" aria-label="Justification 3" placeholder="Justification..." oninput="saveCJData()">
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• Ils vont manger un burger et regarder un film d'action.</div>
+          <div class="radio-group">
+            <label><input type="radio" name="vf4" value="Vrai" onchange="saveCJData()"> Vrai</label>
+            <label><input type="radio" name="vf4" value="Faux" onchange="saveCJData()"> Faux</label>
+            <input type="text" id="just4" aria-label="Justification 4" placeholder="Justification..." oninput="saveCJData()">
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 2 -->
+      <div class="q-card">
+        <div class="q-title">2. Traduis ces expressions des ados en français (cherche dans le dialogue) :</div>
+
+        <div class="q-row">
+          <label for="tr1">• Em ve de gust fer alguna cosa :</label><br>
+          <input type="text" id="tr1" placeholder="Écris en français..." oninput="saveCJData()">
+        </div>
+        <div class="q-row">
+          <label for="tr2">• A quina hora quedem? :</label><br>
+          <input type="text" id="tr2" placeholder="Écris en français..." oninput="saveCJData()">
+        </div>
+        <div class="q-row">
+          <label for="tr3">• Em sembla genial (és brutal) :</label><br>
+          <input type="text" id="tr3" placeholder="Écris en français..." oninput="saveCJData()">
+        </div>
+        <div class="q-row">
+          <label for="tr4">• M'encanta aquest actor :</label><br>
+          <input type="text" id="tr4" placeholder="Écris en français..." oninput="saveCJData()">
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 3 -->
+      <div class="q-card">
+        <div class="q-title">3. Le langage des ados en contexte : Choisis l'expression adaptée à chaque situation.</div>
+
+        <div class="q-row">
+          • — Tu viens faire du sport avec moi ? — Non désolé, je suis trop fatigué,
+          <select id="cj_ctx1" class="q-select" aria-label="Situation 1" onchange="saveCJData()">
+            <option value="">-- Choisis --</option>
+            <option value="j'ai la flemme">j'ai la flemme</option>
+            <option value="c'est ouf">c'est ouf</option>
+            <option value="demain aprem">demain aprem</option>
+          </select> !
+          <span id="fb_cj_ctx1" class="feedback-tag" aria-live="polite"></span>
+        </div>
+
+        <div class="q-row">
+          • — On va au concert ce soir ? —
+          <select id="cj_ctx2" class="q-select" aria-label="Situation 2" onchange="saveCJData()">
+            <option value="">-- Choisis --</option>
+            <option value="Carrément !">Carrément !</option>
+            <option value="Je suis crevé !">Je suis crevé !</option>
+            <option value="Rien de prévu">Rien de prévu</option>
+          </select> J'adore ce groupe.
+          <span id="fb_cj_ctx2" class="feedback-tag" aria-live="polite"></span>
+        </div>
+
+        <div class="q-row">
+          • — Tu as vu le nouveau film ? — Oui, les effets spéciaux sont incroyables,
+          <select id="cj_ctx3" class="q-select" aria-label="Situation 3" onchange="saveCJData()">
+            <option value="">-- Choisis --</option>
+            <option value="c'est ouf !">c'est ouf !</option>
+            <option value="j'ai la flemme !">j'ai la flemme !</option>
+            <option value="les gars !">les gars !</option>
+          </select>
+          <span id="fb_cj_ctx3" class="feedback-tag" aria-live="polite"></span>
+        </div>
+
+        <div class="q-row">
+          • — Tu fais quoi
+          <select id="cj_ctx4" class="q-select" aria-label="Situation 4" onchange="saveCJData()">
+            <option value="">-- Choisis --</option>
+            <option value="demain aprem">demain aprem</option>
+            <option value="kiffer">kiffer</option>
+            <option value="grave">grave</option>
+          </select> ? — Rien, on peut se balader en ville !
+          <span id="fb_cj_ctx4" class="feedback-tag" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 4 -->
+      <div class="q-card">
+        <div class="q-title">4. Remets les mots dans l'ordre pour former des phrases correctes (Proposer et fixer un rendez-vous) :</div>
+
+        <div class="q-row">
+          <div><label for="cj_ord1">• <span class="scrambled-words">piscine / On / aller / peut / la / à / ?</span></label></div>
+          <input type="text" id="cj_ord1" placeholder="Écris la phrase dans l'ordre..." oninput="saveCJData()">
+        </div>
+
+        <div class="q-row">
+          <div><label for="cj_ord2">• <span class="scrambled-words">retrouve / se / 16h / On / devant / à / parc / le / .</span></label></div>
+          <input type="text" id="cj_ord2" placeholder="Écris la phrase dans l'ordre..." oninput="saveCJData()">
+        </div>
+
+        <div class="q-row">
+          <div><label for="cj_ord3">• <span class="scrambled-words">bien / me / Ça / faire / dit / truc / de / un / !</span></label></div>
+          <input type="text" id="cj_ord3" placeholder="Écris la phrase dans l'ordre..." oninput="saveCJData()">
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 5 -->
+      <div class="q-card">
+        <div class="q-title">5. Prépare tes idées pour dimanche (Brouillon personnel avant le chat final) :</div>
+        <div class="q-row">
+          <label for="cj_prep1">• Propose une activité pour dimanche après-midi (avec <em>On peut + inf.</em> ou <em>Ça me dit bien de...</em>) :</label><br>
+          <input type="text" id="cj_prep1" placeholder="Ex : Salut les gars ! Demain aprem, ça me dit bien d'aller à la piscine..." oninput="saveCJData()">
+        </div>
+        <div class="q-row">
+          <label for="cj_prep2">• Écris une réaction enthousiaste (avec <em>grave</em>, <em>carrément</em>, <em>kiffer</em> ou <em>c'est ouf</em>) :</label><br>
+          <input type="text" id="cj_prep2" placeholder="Ex : Carrément ! Je kiffe nager, c'est ouf !" oninput="saveCJData()">
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <button type="button" class="btn-check" onclick="checkCJQuiz()">✅ Comprova l'activitat 3</button>
+        <button type="button" class="btn-primary" onclick="downloadCJResults()">⬇️ Descarrega la meva fitxa (.txt) per al Classroom</button>
+        <button type="button" class="btn-secondary" onclick="copyCJResults()">📋 Copia les respostes al porta-retalls</button>
+      </div>
+    </section>
+
+    <!-- PESTANYA 4: BLOC 3 (ALBERT - 5 ACTIVITATS) -->
+    <section id="tab-bloc3" class="section" role="tabpanel" aria-labelledby="btn-tab-bloc3">
+      <h2>📄 BLOC 3: Activités individuelles — Versió Adaptada (Albert)</h2>
+
+      <div class="task-notice">
+        👤 <strong>Treball individual (Albert — 5 activitats guiades) :</strong> Completa les activitats amb l'ajuda dels models i descarrega o copia els resultats per al Google Classroom.
+      </div>
+
+      <!-- ACTIVITAT 1 -->
+      <div class="q-card">
+        <div class="q-title">1. Qui dit quoi ? Coche la bonne case.</div>
+
+        <div class="q-row">
+          <div>• « J'ai rien de prévu. »</div>
+          <div class="radio-group">
+            <label><input type="radio" name="alb1" value="Coumba" onchange="saveAlbertData()"> Coumba</label>
+            <label><input type="radio" name="alb1" value="Joel" onchange="saveAlbertData()"> Joel</label>
+            <label><input type="radio" name="alb1" value="Albert" onchange="saveAlbertData()"> Albert</label>
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• « Je suis crevé après le contrôle de maths. »</div>
+          <div class="radio-group">
+            <label><input type="radio" name="alb2" value="Coumba" onchange="saveAlbertData()"> Coumba</label>
+            <label><input type="radio" name="alb2" value="Joel" onchange="saveAlbertData()"> Joel</label>
+            <label><input type="radio" name="alb2" value="Albert" onchange="saveAlbertData()"> Albert</label>
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• « Je suis libre demain. On va au centre-ville ? »</div>
+          <div class="radio-group">
+            <label><input type="radio" name="alb3" value="Coumba" onchange="saveAlbertData()"> Coumba</label>
+            <label><input type="radio" name="alb3" value="Joel" onchange="saveAlbertData()"> Joel</label>
+            <label><input type="radio" name="alb3" value="Albert" onchange="saveAlbertData()"> Albert</label>
+          </div>
+        </div>
+
+        <div class="q-row">
+          <div>• « Je kiffe cet acteur. »</div>
+          <div class="radio-group">
+            <label><input type="radio" name="alb4" value="Coumba" onchange="saveAlbertData()"> Coumba</label>
+            <label><input type="radio" name="alb4" value="Joel" onchange="saveAlbertData()"> Joel</label>
+            <label><input type="radio" name="alb4" value="Albert" onchange="saveAlbertData()"> Albert</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 2 -->
+      <div class="q-card">
+        <div class="q-title">2. Complète la fiche du rendez-vous (Llegeix el final del xat per completar) :</div>
+        <div class="q-row" style="line-height: 2.3;">
+          • <strong>Jour :</strong> Demain (<input type="text" id="f_jour" class="inline-input" aria-label="Jour" placeholder="samedi..." oninput="saveAlbertData()">)<br>
+          • <strong>Activités :</strong> Se balader, manger un <input type="text" id="f_act1" class="inline-input" aria-label="Activité 1" placeholder="..." oninput="saveAlbertData()"> et aller au <input type="text" id="f_act2" class="inline-input" aria-label="Activité 2" placeholder="..." oninput="saveAlbertData()">.<br>
+          • <strong>Heure du rendez-vous :</strong> <input type="text" id="f_heure" class="inline-input" style="width:80px !important;" aria-label="Heure" placeholder="14" oninput="saveAlbertData()"> h<br>
+          • <strong>Lieu du rendez-vous :</strong> Devant la <input type="text" id="f_lieu" class="inline-input" aria-label="Lieu" placeholder="..." oninput="saveAlbertData()">
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 3 -->
+      <div class="q-card">
+        <div class="q-title">3. Relie chaque expression des ados à sa traduction en catalan :</div>
+        <div class="q-row">
+          <label for="alb_ctx1">• <strong>J'ai la flemme :</strong></label>
+          <select id="alb_ctx1" class="q-select" onchange="saveAlbertData()">
+            <option value="">-- Tria --</option>
+            <option value="Tinc mandra">Tinc mandra</option>
+            <option value="Estic rebentat">Estic rebentat</option>
+            <option value="És brutal">És brutal</option>
+          </select>
+        </div>
+        <div class="q-row">
+          <label for="alb_ctx2">• <strong>Je suis crevé :</strong></label>
+          <select id="alb_ctx2" class="q-select" onchange="saveAlbertData()">
+            <option value="">-- Tria --</option>
+            <option value="Estic rebentat">Estic rebentat</option>
+            <option value="Tinc mandra">Tinc mandra</option>
+            <option value="M'encanta">M'encanta</option>
+          </select>
+        </div>
+        <div class="q-row">
+          <label for="alb_ctx3">• <strong>C'est ouf ! :</strong></label>
+          <select id="alb_ctx3" class="q-select" onchange="saveAlbertData()">
+            <option value="">-- Tria --</option>
+            <option value="És brutal / increïble">És brutal / increïble</option>
+            <option value="Demà a la tarda">Demà a la tarda</option>
+            <option value="Els nois">Els nois</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 4 -->
+      <div class="q-card">
+        <div class="q-title">4. Complète la phrase avec les mots suivants : <em>demain / gare / ciné / burger</em></div>
+        <div class="q-row" style="line-height: 2.3;">
+          Salut les gars ! <input type="text" id="alb_w1" class="inline-input" aria-label="Mot 1" oninput="saveAlbertData()"> aprem, on va manger un <input type="text" id="alb_w2" class="inline-input" aria-label="Mot 2" oninput="saveAlbertData()"> et après on va au <input type="text" id="alb_w3" class="inline-input" aria-label="Mot 3" oninput="saveAlbertData()">. On se retrouve devant la <input type="text" id="alb_w4" class="inline-input" aria-label="Mot 4" oninput="saveAlbertData()"> à 14h !
+        </div>
+      </div>
+
+      <!-- ACTIVITAT 5 -->
+      <div class="q-card">
+        <div class="q-title">5. Prépare ton message pour dimanche (Brouillon avant le chat final) :</div>
+        <div class="q-row">
+          <label for="alb_prep1">• Modèle : <em>« Moi aussi ! Je suis libre dimanche. On va à la plage ? / Carrément ! À dimanche 16h ! »</em></label><br>
+          <input type="text" id="alb_prep1" placeholder="Écris ton brouillon ici..." oninput="saveAlbertData()">
+        </div>
+      </div>
+
+      <div class="export-bar">
+        <button type="button" class="btn-primary" onclick="downloadAlbertResults()">⬇️ Descarrega la meva fitxa (.txt) per al Classroom</button>
+        <button type="button" class="btn-secondary" onclick="copyAlbertResults()">📋 Copia les respostes al porta-retalls</button>
+      </div>
+    </section>
+
+    <!-- PESTANYA 5: BLOC 4 (XAT REAL EN TEMPS REAL + TEXT FINAL CONJUNT) -->
+    <section id="tab-bloc4" class="section" role="tabpanel" aria-labelledby="btn-tab-bloc4">
+      <h2>🤝 BLOC 4: Mission Finale — Le Chat en direct (« La Team 🔥 »)</h2>
+
+      <div class="task-notice">
+        🟢 <strong>Xat real sincronitzat :</strong> Trieu tots tres el mateix <strong>Equip (Sala)</strong> i escriviu en directe! Els teus missatges sortiran a la dreta en verd i els dels teus companys a l'esquerra. Cada membre ha d'enviar <strong>mínim 2 missatges</strong>.
+      </div>
+
+      <!-- SELECTOR DE SALA / EQUIP I PERSONATGE -->
+      <div class="student-selector">
+        <label for="roomSelector">🏫 Equip / Sala :</label>
+        <select id="roomSelector" onchange="changeChatRoom()">
+          <option value="equip1">Equip 1 (Sala 1)</option>
+          <option value="equip2">Equip 2 (Sala 2)</option>
+          <option value="equip3">Equip 3 (Sala 3)</option>
+          <option value="equip4">Equip 4 (Sala 4)</option>
+          <option value="equip5">Equip 5 (Sala 5)</option>
+          <option value="equip6">Equip 6 (Sala 6)</option>
+          <option value="equip7">Equip 7 (Sala 7)</option>
+          <option value="equip8">Equip 8 (Sala 8)</option>
+          <option value="equip9">Equip 9 (Sala 9)</option>
+          <option value="equip10">Equip 10 (Sala 10)</option>
+        </select>
+
+        <label for="chatSender">👤 El meu personatge :</label>
+        <select id="chatSender" onchange="onRoleChange()">
+          <option value="Coumba">Coumba</option>
+          <option value="Joel">Joel</option>
+          <option value="Albert">Albert</option>
+        </select>
+      </div>
+
+      <div class="roles-banner">
+        <div class="role-card coumba">
+          <strong>👩🏾 Coumba</strong>
+          Saluda el grup, pregunta què fan diumenge i reacciona amb entusiasme (<em>grave, c'est ouf, kiffer...</em>).
+        </div>
+        <div class="role-card joel">
+          <strong>🧑🏻 Joel</strong>
+          Digues que tens mandra al matí (<em>j'ai la flemme / crevé</em>), però proposa un pla per a diumenge a la tarda.
+        </div>
+        <div class="role-card albert">
+          <strong>🧑🏽 Albert</strong>
+          Accepta el pla (<em>carrément / ça me dit bien</em>) i concreta l'hora i el lloc de trobada.
+        </div>
+      </div>
+
+      <div class="counter-bar" aria-live="polite">
+        <span class="counter-pill" id="count-Coumba">Coumba: 0 / 2 missatges</span>
+        <span class="counter-pill" id="count-Joel">Joel: 0 / 2 missatges</span>
+        <span class="counter-pill" id="count-Albert">Albert: 0 / 2 missatges</span>
+      </div>
+
+      <div class="live-chat-box">
+        <div class="wa-bar">
+          <span id="roomTitleBar">🔥 La Team 🔥 — Equip 1 (Dimanche)</span>
+          <span id="liveConnectionStatus" class="wa-status-text" aria-live="polite">🟢 En ligne (Sincronitzat)</span>
+        </div>
+
+        <div class="live-messages" id="liveMessages" role="log" aria-live="polite" aria-label="Missatges del xat en directe">
+          <div class="empty-chat">Encara no hi ha missatges en aquesta sala. Escriu el primer missatge de diumenge! 💬</div>
+        </div>
+
+        <div class="slang-chips" role="group" aria-label="Expressions ràpides">
+          <span class="chips-label">Inserir expressió :</span>
+          <button type="button" class="chip" onclick="insertChip('Coucou les gars ! ')">Coucou les gars !</button>
+          <button type="button" class="chip" onclick="insertChip('J\'ai trop la flemme ')">J'ai trop la flemme</button>
+          <button type="button" class="chip" onclick="insertChip('Je suis crevé(e) ')">Je suis crevé(e)</button>
+          <button type="button" class="chip" onclick="insertChip('Ça me dit bien ! ')">Ça me dit bien !</button>
+          <button type="button" class="chip" onclick="insertChip('Grave ! ')">Grave !</button>
+          <button type="button" class="chip" onclick="insertChip('Carrément ! ')">Carrément !</button>
+          <button type="button" class="chip" onclick="insertChip('C\'est ouf ! ')">C'est ouf !</button>
+          <button type="button" class="chip" onclick="insertChip('Je kiffe ! ')">Je kiffe !</button>
+        </div>
+
+        <form class="chat-composer" onsubmit="sendLiveMessage(event)">
+          <input type="text" id="chatInput" aria-label="Écris ton message en français" placeholder="Écris ton message en français..." oninput="notifyTyping()" required autocomplete="off">
+          <button type="submit" class="btn-send">Envia ➤</button>
+        </form>
+      </div>
+
+      <!-- TEXT FINAL CONJUNT GENERAT AUTOMÀTICAMENT -->
+      <div class="final-script-box">
+        <h3><label for="finalTranscriptPreview">📝 Text final conjunt de l'equip (generat automàticament en directe)</label></h3>
+        <textarea id="finalTranscriptPreview" class="final-script-preview" readonly placeholder="Aquí apareixerà el diàleg complet dels tres companys a mesura que escriviu al xat..."></textarea>
+        <div class="export-bar" style="margin-top: 12px; padding-top: 12px;">
+          <button type="button" class="btn-primary" onclick="downloadChatTranscript()">⬇️ Descarrega el text final conjunt (.txt) per al Classroom</button>
+          <button type="button" class="btn-secondary" onclick="copyChatTranscript()">📋 Copia el text final al porta-retalls</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- MODAL PERSONALITZAT PER ESBORRAR MISSATGES -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal-card">
+    <h4 id="deleteModalTitle">Esborrar aquest missatge?</h4>
+    <p>Aquesta acció eliminarà el missatge per a tots els membres de la sala.</p>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" onclick="closeDeleteModal()">Cancel·la</button>
+      <button type="button" class="btn-danger" id="confirmDeleteBtn">Esborra</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite">Desat ✓</div>
+
+<script>
+  // --- 1. SINCRONITZACIÓ EN TEMPS REAL AMB MÚLTIPLES SERVIDORS DE RESERVA ---
+  let gun = null;
+  try {
+    if (typeof Gun !== 'undefined') {
+      gun = Gun([
+        'https://gun-manhattan.herokuapp.com/gun',
+        'https://relay.peer.ooo/gun',
+        'https://peer.wallie.io/gun',
+        'https://gun-us.herokuapp.com/gun',
+        'https://gun-eu.herokuapp.com/gun'
+      ]);
+    }
+  } catch (err) {
+    console.warn('Gun relay fallback:', err);
+  }
+
+  let currentRoom = localStorage.getItem('mission_weekend_room') || 'equip1';
+  let messagesMap = {};
+  let typingTimestamps = { Coumba: 0, Joel: 0, Albert: 0 };
+  let msgListener = null;
+  let typingListener = null;
+  let typingTimeout = null;
+  let pendingDeleteId = null;
+
+  function initRoomListener(roomName) {
+    messagesMap = {};
+    typingTimestamps = { Coumba: 0, Joel: 0, Albert: 0 };
+    renderLiveMessages();
+    updateTypingBanner();
+
+    const roomSelect = document.getElementById('roomSelector');
+    const roomLabel = roomSelect.options[roomSelect.selectedIndex].text;
+    document.getElementById('roomTitleBar').textContent = `🔥 La Team 🔥 — ${roomLabel} (Dimanche)`;
+
+    if (!gun) return;
+
+    const baseKey = 'martaproffle_weekend_2026_v3_' + roomName;
+    const chatNode = gun.get(baseKey + '_msgs');
+    const typingNode = gun.get(baseKey + '_typing');
+
+    if (msgListener) msgListener.off();
+    if (typingListener) typingListener.off();
+
+    // Escolta missatges nous o esborrats
+    msgListener = chatNode.map().on((data, id) => {
+      if (!data || data.deleted) {
+        delete messagesMap[id];
+      } else if (data.text && data.author) {
+        messagesMap[id] = {
+          id: id,
+          author: data.author,
+          text: data.text,
+          time: data.time || '',
+          ts: data.ts || 0
+        };
+      }
+      renderLiveMessages();
+    });
+
+    // Escolta estat d'escriptura independent per a cada personatge
+    typingListener = typingNode.map().on((ts, author) => {
+      if (typingTimestamps[author] !== undefined) {
+        typingTimestamps[author] = ts || 0;
+        updateTypingBanner();
+      }
+    });
+  }
+
+  function updateTypingBanner() {
+    const statusEl = document.getElementById('liveConnectionStatus');
+    const myRole = document.getElementById('chatSender').value;
+    const now = Date.now();
+
+    const activeTypers = ['Coumba', 'Joel', 'Albert'].filter(
+      name => name !== myRole && (now - typingTimestamps[name] < 3200)
+    );
+
+    if (activeTypers.length === 1) {
+      statusEl.textContent = `✍️ ${activeTypers[0]} est en train d'écrire...`;
+    } else if (activeTypers.length > 1) {
+      statusEl.textContent = `✍️ ${activeTypers.join(' et ')} sont en train d'écrire...`;
+    } else {
+      statusEl.textContent = "🟢 En ligne (Sincronitzat)";
+    }
+  }
+
+  // Comprova cada segon si algú ha deixat d'escriure per netejar l'avís automàticament
+  setInterval(updateTypingBanner, 1000);
+
+  function notifyTyping() {
+    if (!gun) return;
+    const myRole = document.getElementById('chatSender').value;
+    const typingNode = gun.get('martaproffle_weekend_2026_v3_' + currentRoom + '_typing');
+    typingNode.get(myRole).put(Date.now());
+
+    clearTimeout(typingTimeout);
+    typingTimeout = setTimeout(() => {
+      typingNode.get(myRole).put(0);
+    }, 3000);
+  }
+
+  function changeChatRoom() {
+    currentRoom = document.getElementById('roomSelector').value;
+    localStorage.setItem('mission_weekend_room', currentRoom);
+    initRoomListener(currentRoom);
+    showToast("Has entrat a " + currentRoom.toUpperCase());
+  }
+
+  function onRoleChange() {
+    localStorage.setItem('mission_weekend_role', document.getElementById('chatSender').value);
+    renderLiveMessages();
+    updateTypingBanner();
+  }
+
+  function sendLiveMessage(e) {
+    e.preventDefault();
+    const author = document.getElementById('chatSender').value;
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const now = new Date();
+    const time = now.getHours().toString().padStart(2, '0') + ':' + now.getMinutes().toString().padStart(2, '0');
+    const msgId = 'msg_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+
+    const payload = {
+      author: author,
+      text: text,
+      time: time,
+      ts: Date.now(),
+      deleted: false
+    };
+
+    if (gun) {
+      const baseKey = 'martaproffle_weekend_2026_v3_' + currentRoom;
+      gun.get(baseKey + '_msgs').get(msgId).put(payload);
+      gun.get(baseKey + '_typing').get(author).put(0);
+    } else {
+      messagesMap[msgId] = { id: msgId, ...payload };
+      renderLiveMessages();
+    }
+
+    input.value = '';
+  }
+
+  // Gestió del modal d'esborrat (sense confirm() del navegador)
+  function requestDeleteMessage(id) {
+    pendingDeleteId = id;
+    document.getElementById('deleteModal').classList.add('open');
+  }
+
+  function closeDeleteModal() {
+    pendingDeleteId = null;
+    document.getElementById('deleteModal').classList.remove('open');
+  }
+
+  document.getElementById('confirmDeleteBtn').addEventListener('click', () => {
+    if (pendingDeleteId) {
+      if (gun) {
+        const chatNode = gun.get('martaproffle_weekend_2026_v3_' + currentRoom + '_msgs');
+        chatNode.get(pendingDeleteId).put({ deleted: true });
+      } else {
+        delete messagesMap[pendingDeleteId];
+        renderLiveMessages();
+      }
+      showToast("Missatge esborrat");
+    }
+    closeDeleteModal();
+  });
+
+  function renderLiveMessages() {
+    const container = document.getElementById('liveMessages');
+    const myRole = document.getElementById('chatSender').value;
+    const sorted = Object.values(messagesMap).sort((a, b) => a.ts - b.ts);
+    const counts = { Coumba: 0, Joel: 0, Albert: 0 };
+
+    if (sorted.length === 0) {
+      container.innerHTML = '<div class="empty-chat">Encara no hi ha missatges en aquesta sala. Escriu el primer missatge de diumenge! 💬</div>';
+    } else {
+      container.innerHTML = '';
+      sorted.forEach(msg => {
+        if (counts[msg.author] !== undefined) counts[msg.author]++;
+        const isMine = (msg.author === myRole);
+        const msgDiv = document.createElement('div');
+        msgDiv.className = `msg ${msg.author.toLowerCase()} ${isMine ? 'mine' : ''}`;
+        msgDiv.innerHTML = `
+          <button type="button" class="msg-delete" title="Esborra el missatge" aria-label="Esborra el missatge" onclick="requestDeleteMessage('${msg.id}')">✖</button>
+          <span class="msg-author">${escapeHTML(msg.author)} (${escapeHTML(msg.time)})</span>
+          ${escapeHTML(msg.text)}
+        `;
+        container.appendChild(msgDiv);
+      });
+      container.scrollTop = container.scrollHeight;
+    }
+
+    ['Coumba', 'Joel', 'Albert'].forEach(name => {
+      const pill = document.getElementById(`count-${name}`);
+      pill.textContent = `${name}: ${counts[name]} / 2 missatges`;
+      pill.classList.toggle('done', counts[name] >= 2);
+    });
+
+    const previewBox = document.getElementById('finalTranscriptPreview');
+    if (previewBox) {
+      previewBox.value = sorted.length > 0 ? getChatText() : '';
+    }
+  }
+
+  function getChatText() {
+    const sorted = Object.values(messagesMap).sort((a, b) => a.ts - b.ts);
+    if (sorted.length === 0) return "Cap missatge al xat.";
+    return `=== MISSION FINALE : GROUPE WHATSAPP « LA TEAM » (${currentRoom.toUpperCase()}) ===\n` +
+           `Participants : Coumba, Joel et Albert\n\n` +
+           sorted.map(m => `[${m.time}] ${m.author} : ${m.text}`).join('\n');
+  }
+
+  function escapeHTML(str) {
+    return String(str).replace(/[&<>'"]/g, tag => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+    }[tag]));
+  }
+
+  // --- 2. NAVEGACIÓ I UTILITATS ---
+  function showToast(msg = "Desat automàticament ✓") {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function switchTab(event, tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => {
+      b.classList.remove('active');
+      b.setAttribute('aria-selected', 'false');
+    });
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
+    event.currentTarget.setAttribute('aria-selected', 'true');
+
+    if (tabId === 'tab-bloc3') {
+      document.getElementById('chatSender').value = 'Albert';
+      onRoleChange();
+    } else if (tabId === 'tab-bloc2') {
+      const student = document.getElementById('cjStudent').value;
+      document.getElementById('chatSender').value = student;
+      onRoleChange();
+    }
+  }
+
+  function insertChip(text) {
+    const input = document.getElementById('chatInput');
+    input.value += text;
+    input.focus();
+    notifyTyping();
+  }
+
+  // Funció compatible de còpia al porta-retalls (funciona també dins d'iframes)
+  function copyTextToClipboard(text, successMsg) {
+    const tempArea = document.createElement('textarea');
+    tempArea.value = text;
+    tempArea.style.position = 'fixed';
+    tempArea.style.left = '-9999px';
+    document.body.appendChild(tempArea);
+    tempArea.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg);
+    } catch (err) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+      }
+    }
+    document.body.removeChild(tempArea);
+  }
+
+  // --- 3. AUTODESAT BLOC 2 (COUMBA & JOEL) ---
+  function saveCJData() {
+    const student = document.getElementById('cjStudent').value;
+    const data = {
+      vf1: document.querySelector('input[name="vf1"]:checked')?.value || '',
+      just1: document.getElementById('just1').value,
+      vf2: document.querySelector('input[name="vf2"]:checked')?.value || '',
+      just2: document.getElementById('just2').value,
+      vf3: document.querySelector('input[name="vf3"]:checked')?.value || '',
+      just3: document.getElementById('just3').value,
+      vf4: document.querySelector('input[name="vf4"]:checked')?.value || '',
+      just4: document.getElementById('just4').value,
+      tr1: document.getElementById('tr1').value,
+      tr2: document.getElementById('tr2').value,
+      tr3: document.getElementById('tr3').value,
+      tr4: document.getElementById('tr4').value,
+      cj_ctx1: document.getElementById('cj_ctx1').value,
+      cj_ctx2: document.getElementById('cj_ctx2').value,
+      cj_ctx3: document.getElementById('cj_ctx3').value,
+      cj_ctx4: document.getElementById('cj_ctx4').value,
+      cj_ord1: document.getElementById('cj_ord1').value,
+      cj_ord2: document.getElementById('cj_ord2').value,
+      cj_ord3: document.getElementById('cj_ord3').value,
+      cj_prep1: document.getElementById('cj_prep1').value,
+      cj_prep2: document.getElementById('cj_prep2').value
+    };
+    localStorage.setItem('mission_cj_' + student, JSON.stringify(data));
+  }
+
+  function loadCJData() {
+    const student = document.getElementById('cjStudent').value;
+    document.getElementById('chatSender').value = student;
+    onRoleChange();
+
+    const saved = JSON.parse(localStorage.getItem('mission_cj_' + student) || '{}');
+    ['vf1', 'vf2', 'vf3', 'vf4'].forEach(name => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.checked = (r.value === saved[name]));
+    });
+    ['just1','just2','just3','just4','tr1','tr2','tr3','tr4','cj_ctx1','cj_ctx2','cj_ctx3','cj_ctx4','cj_ord1','cj_ord2','cj_ord3','cj_prep1','cj_prep2'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = saved[id] || '';
+    });
+  }
+
+  function checkCJQuiz() {
+    const answers = {
+      cj_ctx1: "j'ai la flemme",
+      cj_ctx2: "Carrément !",
+      cj_ctx3: "c'est ouf !",
+      cj_ctx4: "demain aprem"
+    };
+    Object.keys(answers).forEach(id => {
+      const val = document.getElementById(id).value;
+      const fb = document.getElementById('fb_' + id);
+      if (!val) { fb.textContent = ''; fb.className = 'feedback-tag'; return; }
+      if (val === answers[id]) {
+        fb.textContent = '✓ Correcte';
+        fb.className = 'feedback-tag ok';
+      } else {
+        fb.textContent = '✗ Revisa el text';
+        fb.className = 'feedback-tag err';
+      }
+    });
+  }
+
+  function buildCJText() {
+    const st = document.getElementById('cjStudent').value;
+    return `=== ACTIVITATS INDIVIDUALS : ${st.toUpperCase()} ===\n\n` +
+      `1. Vrai / Faux:\n` +
+      `- Q1: ${document.querySelector('input[name="vf1"]:checked')?.value || '-'} (${document.getElementById('just1').value})\n` +
+      `- Q2: ${document.querySelector('input[name="vf2"]:checked')?.value || '-'} (${document.getElementById('just2').value})\n` +
+      `- Q3: ${document.querySelector('input[name="vf3"]:checked')?.value || '-'} (${document.getElementById('just3').value})\n` +
+      `- Q4: ${document.querySelector('input[name="vf4"]:checked')?.value || '-'} (${document.getElementById('just4').value})\n\n` +
+      `2. Traduccions:\n- ${document.getElementById('tr1').value}\n- ${document.getElementById('tr2').value}\n- ${document.getElementById('tr3').value}\n- ${document.getElementById('tr4').value}\n\n` +
+      `3. Context:\n- ${document.getElementById('cj_ctx1').value} | ${document.getElementById('cj_ctx2').value} | ${document.getElementById('cj_ctx3').value} | ${document.getElementById('cj_ctx4').value}\n\n` +
+      `4. Ordre de frases:\n- ${document.getElementById('cj_ord1').value}\n- ${document.getElementById('cj_ord2').value}\n- ${document.getElementById('cj_ord3').value}\n\n` +
+      `5. Idees per diumenge:\n- Proposta: ${document.getElementById('cj_prep1').value}\n- Reacció: ${document.getElementById('cj_prep2').value}`;
+  }
+
+  function downloadCJResults() {
+    const st = document.getElementById('cjStudent').value;
+    downloadTxt(`Mission_Weekend_${st}.txt`, buildCJText());
+  }
+
+  function copyCJResults() {
+    copyTextToClipboard(buildCJText(), "Respostes copiades al porta-retalls 📋");
+  }
+
+  // --- 4. AUTODESAT BLOC 3 (ALBERT) ---
+  function saveAlbertData() {
+    const data = {
+      alb1: document.querySelector('input[name="alb1"]:checked')?.value || '',
+      alb2: document.querySelector('input[name="alb2"]:checked')?.value || '',
+      alb3: document.querySelector('input[name="alb3"]:checked')?.value || '',
+      alb4: document.querySelector('input[name="alb4"]:checked')?.value || '',
+      f_jour: document.getElementById('f_jour').value,
+      f_act1: document.getElementById('f_act1').value,
+      f_act2: document.getElementById('f_act2').value,
+      f_heure: document.getElementById('f_heure').value,
+      f_lieu: document.getElementById('f_lieu').value,
+      alb_ctx1: document.getElementById('alb_ctx1').value,
+      alb_ctx2: document.getElementById('alb_ctx2').value,
+      alb_ctx3: document.getElementById('alb_ctx3').value,
+      alb_w1: document.getElementById('alb_w1').value,
+      alb_w2: document.getElementById('alb_w2').value,
+      alb_w3: document.getElementById('alb_w3').value,
+      alb_w4: document.getElementById('alb_w4').value,
+      alb_prep1: document.getElementById('alb_prep1').value
+    };
+    localStorage.setItem('mission_albert', JSON.stringify(data));
+  }
+
+  function loadAlbertData() {
+    const saved = JSON.parse(localStorage.getItem('mission_albert') || '{}');
+    ['alb1','alb2','alb3','alb4'].forEach(name => {
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => r.checked = (r.value === saved[name]));
+    });
+    ['f_jour','f_act1','f_act2','f_heure','f_lieu','alb_ctx1','alb_ctx2','alb_ctx3','alb_w1','alb_w2','alb_w3','alb_w4','alb_prep1'].forEach(id => {
+      if (document.getElementById(id)) document.getElementById(id).value = saved[id] || '';
+    });
+  }
+
+  function buildAlbertText() {
+    return `=== ACTIVITATS INDIVIDUALS : ALBERT ===\n\n` +
+      `1. Qui dit quoi: ${document.querySelector('input[name="alb1"]:checked')?.value || '-'} | ${document.querySelector('input[name="alb2"]:checked')?.value || '-'} | ${document.querySelector('input[name="alb3"]:checked')?.value || '-'} | ${document.querySelector('input[name="alb4"]:checked')?.value || '-'}\n\n` +
+      `2. Fiche RDV: Jour: ${document.getElementById('f_jour').value} | Activités: ${document.getElementById('f_act1').value}, ${document.getElementById('f_act2').value} | Heure: ${document.getElementById('f_heure').value}h | Lieu: ${document.getElementById('f_lieu').value}\n\n` +
+      `3. Traduccions: ${document.getElementById('alb_ctx1').value} | ${document.getElementById('alb_ctx2').value} | ${document.getElementById('alb_ctx3').value}\n\n` +
+      `4. Frase completada: ${document.getElementById('alb_w1').value} aprem, burger: ${document.getElementById('alb_w2').value}, ciné: ${document.getElementById('alb_w3').value}, gare: ${document.getElementById('alb_w4').value}\n\n` +
+      `5. Esborrany diumenge: ${document.getElementById('alb_prep1').value}`;
+  }
+
+  function downloadAlbertResults() {
+    downloadTxt('Mission_Weekend_Albert.txt', buildAlbertText());
+  }
+
+  function copyAlbertResults() {
+    copyTextToClipboard(buildAlbertText(), "Respostes copiades al porta-retalls 📋");
+  }
+
+  // --- 5. EXPORTACIÓ XAT BLOC 4 ---
+  function downloadChatTranscript() {
+    downloadTxt(`Mission_Weekend_TextFinal_${currentRoom}.txt`, getChatText());
+  }
+
+  function copyChatTranscript() {
+    copyTextToClipboard(getChatText(), "Text final copiat al porta-retalls 📋");
+  }
+
+  function downloadTxt(filename, text) {
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    showToast("Fitxer descarregat ⬇️");
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadCJData();
+    loadAlbertData();
+    const savedRole = localStorage.getItem('mission_weekend_role');
+    if (savedRole) document.getElementById('chatSender').value = savedRole;
+    document.getElementById('roomSelector').value = currentRoom;
+    initRoomListener(currentRoom);
+  });
+</script>
+</body>
+</html>
